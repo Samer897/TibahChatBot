@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tibah ChatBot</title>
+<style>
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto; margin:0; background:#f7f7f7; }
+.chat-wrap { width:100%; max-width:420px; height:100vh; margin:0 auto; display:flex; flex-direction:column; border-left:1px solid #eee; }
+.header { background:#006847; color:#fff; padding:14px; text-align:center; font-weight:600; font-size:18px; }
+.messages { flex:1; padding:12px; overflow:auto; background:#f0f0f0; }
+.msg { margin-bottom:10px; max-width:85%; padding:10px 12px; border-radius:10px; word-wrap:break-word; display:flex; align-items:center; gap:8px; }
+.msg img { width:40px; height:40px; object-fit:cover; border-radius:6px; }
+.bot { background:#fff; align-self:flex-start; box-shadow:0 1px 2px rgba(0,0,0,0.05); }
+.user { background:#e6ffe9; align-self:flex-end; }
+.composer { padding:10px; background:#fff; display:flex; gap:8px; align-items:center; }
+.composer input { flex:1; padding:10px; border-radius:8px; border:1px solid #ddd; }
+.composer button { background:#006847; color:#fff; padding:10px 12px; border:none; border-radius:8px; cursor:pointer; }
+.quick { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.quick button { background:#e6ffe9; border:1px solid #006847; color:#006847; padding:6px 8px; border-radius:6px; cursor:pointer; transition:0.2s; display:flex; align-items:center; gap:4px; }
+.quick button:hover { background:#006847; color:#fff; }
+.product-img { width:25px; height:25px; object-fit:cover; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="chat-wrap" role="application">
+  <div class="header">رؤية طيبة — المساعد</div>
+  <div class="messages" id="messages">
+    <div class="msg bot">🌿 أهلاً بك في رؤية طيبة! اختر المنتجات أو استفسر عن الشحن والدفع.</div>
+  </div>
+
+  <div class="composer">
+    <input id="input" placeholder="اكتب رسالتك هنا..." />
+    <button id="send">أرسل</button>
+  </div>
+  <div style="padding:10px;background:#fff;">
+    <div class="quick">
+      <button data-product="دريل كفرات" data-price="150" data-img="https://i.imgur.com/0rF9zqQ.png"><img class="product-img" src="https://i.imgur.com/0rF9zqQ.png" /> دريل كفرات – 150 ريال</button>
+      <button data-product="دفاية جدارية" data-price="280" data-img="https://i.imgur.com/vX5vHZ9.png"><img class="product-img" src="https://i.imgur.com/vX5vHZ9.png" /> دفاية جدارية – 280 ريال</button>
+      <button data-product="عربة أطفال" data-price="420" data-img="https://i.imgur.com/6pZK4N0.png"><img class="product-img" src="https://i.imgur.com/6pZK4N0.png" /> عربة أطفال – 420 ريال</button>
+      <button data-product="استاند رفوف" data-price="120" data-img="https://i.imgur.com/fQp6Epl.png"><img class="product-img" src="https://i.imgur.com/fQp6Epl.png" /> استاندر رفوف – 120 ريال</button>
+      <button data-q="شحن">الشحن</button>
+      <button data-q="دفع">طرق الدفع</button>
+      <button data-q="أكمل الطلب">أكمل الطلب</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ORDER_FORM_URL = "https://www.tibahvision.com/checkout";
+const WHATSAPP_NUMBER = "00966557092356";
+
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+
+let selectedProducts = [];
+
+setTimeout(()=> {
+  addMessage("💡 عرض اليوم: دريل كفرات بسعر خاص 140 ريال! ساري حتى نفاذ الكمية.");
+}, 1500);
+
+function addMessage(text, cls='bot', img=null) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  if(img){
+    const image = document.createElement('img');
+    image.src = img;
+    d.appendChild(image);
+  }
+  const span = document.createElement('span');
+  span.innerText = text;
+  d.appendChild(span);
+  messagesEl.appendChild(d);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function handleUser(text) {
+  addMessage(text,'user');
+  text = text.toLowerCase();
+  let reply = "";
+
+  if(text.includes("شحن")) {
+    reply = "🚚 مدة الشحن: المدن الرئيسية 1-2 يوم، باقي المدن حتى 4 أيام عمل.جميع مناطق المملكة. رسوم الشحن 25 ريال.";
+  } else if(text.includes("دفع")) {
+    reply = "💳 الدفع عند الاستلام متاح، أو التقسيط عبر تابي وتمارا. عند اختيار التقسيط، يتم التواصل معك لإتمام العملية.";
+  } else if(text.includes("اكمل")⠵⠵⠺⠺⠞⠞⠞⠺⠟⠵⠵⠟⠺⠺⠞⠺⠵⠟⠵⠺⠺⠺⠞⠟text.includes("شراء")) {
+    if(selectedProducts.length===0){
+      reply = الرجاء اختيار منتج واحد على الأقل قبل إتمام الطلب.;
+    } else {
+      let summary = selectedProducts.map(p=>`${p.name} – ${p.price} ريال`).join(", ");
+      reply = ✅ لقد اخترت: ${summary}\nالرجاء إضافتها في نموذج الطلب لإتمام الشراء.\nاضغط هنا: ${ORDER_FORM_URL};
+      window.open(ORDER_FORM_URL,"_blank");
+    }
+  } else {
+    reply = "معلش، ممكن توضح سؤالك أكتر؟ أنا أقدر أساعدك في اختيار المنتج أو إكمال الطلب.";
+  }
+  addMessage(reply,'bot');
+}
+
+sendBtn.addEventListener('click', ()=> {
+  const v = inputEl.value.trim();
+  if(!v) return;
+  handleUser(v);
+  inputEl.value = '';
+});
+
+inputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendBtn.click(); });
+
+document.querySelectorAll('.quick button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const productName = b.dataset.product;
+    const productPrice = b.dataset.price;
+    const productImg = b.dataset.img;
+    const q = b.dataset.q;
+
+    if(productName){
+      if(!selectedProducts.find(p=>p.name===productName)){
+        selectedProducts.push({name:productName, price:productPrice, img:productImg});
+        addMessage(`✅ تم إضافة ${productName} للطلب.`, 'bot', productImg);
+        addMessage(`💡 التذكير: الدفع عند الاستلام أو تقسيط عبر تابي وتمارا.\nالشحن لجميع مناطق المملكة.`);
+      } else {
+        addMessage(`⚠️ ${productName} موجود بالفعل في الطلب.`, 'bot');
+      }
+    } else if(q){
+      inputEl.value = q;
+      sendBtn.click();
+    }
+  });
+});
+</script>
+</body>
+</html>
